@@ -82,7 +82,7 @@ def addressed(m: Message) -> bool:
 
 @dp.message(Command("id"))
 async def show_id(m: Message):
-    await m.answer(f"chat id: {m.chat.id}\nuser id: {m.from_user.id}")
+    await m.reply(f"chat id: {m.chat.id}\nuser id: {m.from_user.id}")
 
 @dp.message()
 async def reply(m: Message):
@@ -94,19 +94,19 @@ async def reply(m: Message):
     checked = m.chat.id not in WHITELIST
     try:
         if checked and CHECK_INPUT and await bad_cheap(text):
-            await m.answer(STUB_IN)
+            await m.reply(STUB_IN)
             return
         answer = (await api("/generate", {"text": text}, 90))["text"] or "..."
         if checked:
             bad_c, bad_g = await asyncio.gather(bad_cheap(answer), guard_bad(text, answer))
             if bad_c or bad_g:
-                await m.answer(STUB_OUT)
+                await m.reply(STUB_OUT)
                 return
     except Exception as e:
         log.warning("pipeline error: %r", e)
-        await m.answer("Сервис сейчас недоступен, попробуй позже.")
+        await m.reply("Сервис сейчас недоступен, попробуй позже.")
         return
-    await m.answer(answer)
+    await m.reply(answer)
 
 async def health(_):
     return web.Response(text="ok")
